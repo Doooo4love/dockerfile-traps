@@ -1,0 +1,21 @@
+# Every trap in the book, in one file. Do not ship this.
+FROM node:latest AS builder
+MAINTAINER someone@example.com
+WORKDIR /app
+COPY . .
+RUN npm install
+CMD ["node", "build.js"]
+
+FROM python
+ENV DATABASE_PASSWORD=hunter2-not-a-real-password
+WORKDIR /app
+COPY . /app
+COPY .env /app/.env
+ADD server.py /app/server.py
+RUN apt-get update
+RUN apt-get install curl sudo
+RUN curl -fsSL https://example.com/install.sh | sudo bash
+RUN cd /app && pip install -r requirements.txt
+RUN chmod -R 777 /app
+EXPOSE 8000
+CMD python server.py
